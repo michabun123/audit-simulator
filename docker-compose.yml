@@ -1,7 +1,11 @@
 name: audit-simulator
 
-# Postgres = fact store + checks + results. The local model (Ollama) runs on the host
-# (closed network: no external calls). Dedicated Ollama: docker compose --profile ollama up -d
+# Closed network by design: the app talks only to Postgres, MongoDB and a local model server.
+#   postgres : system of record — files, screen fields, documents, Fact Store, checks, runs, results
+#   mongo    : vector index of document chunks (Atlas Local = mongod + mongot → $vectorSearch)
+#   backend  : Spring Boot API (Spring AI → Ollama)
+#   frontend : React UI on nginx, proxies /api to the backend
+# Ollama runs on the host by default; a dedicated one: docker compose --profile ollama up -d
 services:
   postgres:
     image: postgres:16-alpine
@@ -21,6 +25,23 @@ services:
       retries: 20
     restart: unless-stopped
 
+  mongo:
+    image: mongodb/mongodb-atlas-local:8.0
+    container_name: audit-sim-mongo
+    hostname: audit-sim-mongo
+    ports:
+      - "27020:27017"  # 27017 / 27019 are used by other local projects
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+      - mongot-data:/data/mongot
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
   ollama:
     image: ollama/ollama:0.40.19
     container_name: audit-sim-ollama
@@ -31,17 +52,20 @@ services:
       - ollama-data:/root/.ollama
     restart: unless-stopped
 
-  app:
-    build: .
-    image: audit-simulator
-    container_name: audit-sim-app
+  backend:
+    build: ./backend
+    image: audit-simulator-backend:1.0.0
+    container_name: audit-sim-backend
     depends_on:
       postgres:
+        condition: service_healthy
+      mongo:
         condition: service_healthy
     environment:
       DB_URL: jdbc:postgresql://audit-sim-postgres:5432/auditsim
       DB_USERNAME: auditsim
       DB_PASSWORD: auditsim
+      MONGODB_URI: mongodb://audit-sim-mongo:27017/auditsim?directConnection=true
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -49,6 +73,21 @@ services:
       - "8098:8098"
     restart: unless-stopped
 
+  frontend:
+    build: ./frontend
+    image: audit-simulator-frontend:1.0.0
+    container_name: audit-sim-frontend
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://audit-sim-backend:8098
+    ports:
+      - "8099:80"
+    restart: unless-stopped
+
 volumes:
   pg-data:
+  mongo-data:
+  mongo-config:
+  mongot-data:
   ollama-data:

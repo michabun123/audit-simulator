@@ -13,6 +13,9 @@ data:
   MODEL_NAME: qwen2.5:3b
   MODEL_ENABLED: "true"
   DEFAULT_MAX_MODEL_CALLS: "500"
+  EMBEDDING_MODEL: nomic-embed-text
+  VECTOR_ENABLED: "true"
+  VECTOR_MIN_SCORE: "0.85"
   SEED_DEMO: "true"
 ---
 apiVersion: v1
@@ -25,3 +28,4 @@ stringData:          # demo only — use your secret manager in a real cluster
   DB_URL: jdbc:postgresql://postgres:5432/auditsim
   DB_USERNAME: auditsim
   DB_PASSWORD: auditsim
+  MONGODB_URI: mongodb://mongo:27017/auditsim?directConnection=true

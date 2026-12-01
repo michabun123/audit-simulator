@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: audit-sim
+spec:
+  replicas: 1   # runs are synchronous and in-process in the prototype; see README → production design
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: backend
+          image: audit-simulator-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8098 }]
+          envFrom:
+            - configMapRef: { name: audit-sim-config }
+            - secretRef: { name: audit-sim-db }
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8098 }
+            failureThreshold: 60
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8098 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8098 }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 500m, memory: 768Mi }
+            limits: { memory: 1536Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: audit-sim
+spec:
+  selector: { app: backend }
+  ports: [{ port: 8098, targetPort: 8098 }]

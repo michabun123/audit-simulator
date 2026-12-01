@@ -1,0 +1,79 @@
+server:
+  port: ${SERVER_PORT:8098}
+  shutdown: graceful
+
+spring:
+  application:
+    name: audit-simulator
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/auditsim}
+    username: ${DB_USERNAME:auditsim}
+    password: ${DB_PASSWORD:auditsim}
+    hikari:
+      maximum-pool-size: 10                   # runs are single-writer; small pool = less DB memory
+  flyway:
+    enabled: true
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27020/auditsim?directConnection=true}
+  http:
+    client:
+      connect-timeout: 5s
+      read-timeout: 120s          # local model on CPU can take tens of seconds on a cold start
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}   # closed network: a model server inside the network
+      init:
+        pull-model-strategy: never                          # no downloads at runtime
+      chat:
+        options:
+          model: ${MODEL_NAME:qwen2.5:3b}
+          temperature: 0.0
+          num-ctx: 2048                         # our prompts are < 600 tokens: small KV cache = less RAM/VRAM
+          keep-alive: 30m                       # model + static system-prompt prefix stay warm between calls
+      embedding:
+        options:
+          model: ${EMBEDDING_MODEL:nomic-embed-text}
+
+audit:
+  model:
+    enabled: ${MODEL_ENABLED:true}               # false = rules + text only (model never called)
+    name: ${MODEL_NAME:qwen2.5:3b}               # part of the extraction cache key
+    max-passages: 3                              # chunks sent to the model
+    max-context-chars: 900                       # hard budget for passage text in the prompt (~225 tokens)
+    max-output-tokens: 160                       # longest real answer ≈ 100 tokens; cap bounds worst-case latency
+  vector:
+    enabled: ${VECTOR_ENABLED:true}              # semantic retrieval via MongoDB $vectorSearch
+    dimensions: 768                              # nomic-embed-text
+    query-prefix: "search_query: "               # nomic task prefixes (asymmetric retrieval)
+    document-prefix: "search_document: "
+    chunk-max-chars: 320                         # sentence windows: small chunks = precise retrieval, short prompts
+    num-candidates: 50
+    # Atlas cosine score (1+cos)/2; below → "no relevant passage" → no AI call.
+    # Calibrated on nomic-embed-text: real evidence 0.867–0.910, unrelated filler 0.761–0.836 → bar at 0.85.
+    # (0.75 let filler through: 11 of 42 AI calls in the 100k run were spent on noise.) Re-calibrate per model.
+    min-score: ${VECTOR_MIN_SCORE:0.85}
+    index-wait: 5s                               # mongot is eventually consistent after inserts
+  run:
+    page-size: 500                                # files evaluated per batch
+    default-max-model-calls: ${DEFAULT_MAX_MODEL_CALLS:50}   # per-run budget; overflow → UNKNOWN (queued for later)
+  demo:
+    seed-on-startup: ${SEED_DEMO:true}            # files A–G + check v1
+  cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5176,http://localhost:8099}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    com.mnjlabs.auditsim: INFO
