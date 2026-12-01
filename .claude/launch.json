@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "audit-simulator", "runtimeExecutable": "mvn", "runtimeArgs": ["-q", "spring-boot:run"], "port": 8098, "url": "http://localhost:8098" }
+  ]
+}

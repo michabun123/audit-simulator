@@ -1,0 +1,54 @@
+name: audit-simulator
+
+# Postgres = fact store + checks + results. The local model (Ollama) runs on the host
+# (closed network: no external calls). Dedicated Ollama: docker compose --profile ollama up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: audit-sim-postgres
+    environment:
+      POSTGRES_DB: auditsim
+      POSTGRES_USER: auditsim
+      POSTGRES_PASSWORD: auditsim
+    ports:
+      - "5434:5432"   # 5432 / 5433 are used by other local projects
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auditsim -d auditsim"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.40.19
+    container_name: audit-sim-ollama
+    profiles: ["ollama"]
+    ports:
+      - "11436:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
+  app:
+    build: .
+    image: audit-simulator
+    container_name: audit-sim-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://audit-sim-postgres:5432/auditsim
+      DB_USERNAME: auditsim
+      DB_PASSWORD: auditsim
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8098:8098"
+    restart: unless-stopped
+
+volumes:
+  pg-data:
+  ollama-data:

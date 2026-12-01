@@ -1,0 +1,44 @@
+server:
+  port: ${SERVER_PORT:8098}
+  shutdown: graceful
+
+spring:
+  application:
+    name: audit-simulator
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/auditsim}
+    username: ${DB_USERNAME:auditsim}
+    password: ${DB_PASSWORD:auditsim}
+  flyway:
+    enabled: true
+
+audit:
+  model:
+    enabled: ${MODEL_ENABLED:true}               # false = rules + text only (model never called)
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    name: ${MODEL_NAME:qwen2.5:3b}
+    timeout: 120s
+    max-passages: 3
+    max-passage-chars: 600
+  run:
+    page-size: 500                                # files evaluated per batch
+    default-max-model-calls: ${DEFAULT_MAX_MODEL_CALLS:50}   # per-run budget; overflow → UNKNOWN (queued for later)
+  demo:
+    seed-on-startup: ${SEED_DEMO:true}            # files A–E from the assignment + check v1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    com.mnjlabs.auditsim: INFO
