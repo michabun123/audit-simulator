@@ -45,6 +45,7 @@ audit_simulator/
 | Backend: architecture, API, schema, configuration, tests | [backend/README.md](backend/README.md) |
 | Frontend: structure, scripts, Docker/nginx | [frontend/README.md](frontend/README.md) |
 | Spring AI: setup and optimized calls | [docs/SPRING_AI_OPTIMIZATION.md](docs/SPRING_AI_OPTIMIZATION.md) |
+| Hands-on Q&A (questions by Michael Bunger, answers mapped to code lines) | [docs/HANDS_ON_QA.md](docs/HANDS_ON_QA.md) |
 
 ## Architecture
 
