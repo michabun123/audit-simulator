@@ -70,6 +70,9 @@ export default function App() {
           <span className="pill rules">Rules First</span>
           <span className="pill ai">AI Only When Necessary</span>
           <span className="pill">fictional data</span>
+          <a className="pill code-link" href="https://github.com/michabun123/audit-simulator" target="_blank" rel="noopener noreferrer">
+            View the code on GitHub ↗
+          </a>
         </div>
       </header>
       <main className="layout">
