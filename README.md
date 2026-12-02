@@ -46,6 +46,7 @@ audit_simulator/
 | Frontend: structure, scripts, Docker/nginx | [frontend/README.md](frontend/README.md) |
 | Spring AI: setup and optimized calls | [docs/SPRING_AI_OPTIMIZATION.md](docs/SPRING_AI_OPTIMIZATION.md) |
 | Hands-on Q&A (questions by Michael Bunger, answers mapped to code lines) | [docs/HANDS_ON_QA.md](docs/HANDS_ON_QA.md) |
+| AWS demo deployment (one EC2, docker compose, owner-IP only) | [deploy/aws/README.md](deploy/aws/README.md) |
 
 ## Architecture
 
