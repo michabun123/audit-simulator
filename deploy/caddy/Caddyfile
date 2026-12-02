@@ -1,0 +1,11 @@
+# HTTPS front door for the public demo. Caddy obtains and renews a Let's Encrypt certificate automatically
+# for {$DOMAIN} (HTTP-01 on port 80), redirects http → https and forwards to the nginx frontend.
+{$DOMAIN}, www.{$DOMAIN} {
+	encode gzip
+	reverse_proxy audit-sim-frontend:80
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}

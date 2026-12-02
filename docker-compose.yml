@@ -86,7 +86,27 @@ services:
       - "${FRONTEND_PORT:-8099}:80"             # 80 on the public demo server
     restart: unless-stopped
 
+  # HTTPS front door for a public demo with a real domain:  DOMAIN=example.com docker compose --profile https up -d
+  caddy:
+    image: caddy:2.8.4-alpine
+    container_name: audit-sim-caddy
+    profiles: ["https"]
+    depends_on:
+      - frontend
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
 volumes:
+  caddy-data:
+  caddy-config:
   pg-data:
   mongo-data:
   mongo-config:
