@@ -62,6 +62,8 @@ audit:
     default-max-model-calls: ${DEFAULT_MAX_MODEL_CALLS:50}   # per-run budget; overflow → UNKNOWN (queued for later)
   demo:
     seed-on-startup: ${SEED_DEMO:true}            # files A–G + check v1
+    public-mode: ${PUBLIC_DEMO:false}             # internet-facing demo: generator off, AI budget capped
+    public-max-model-calls: 20
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5176,http://localhost:8099}
 
 management:

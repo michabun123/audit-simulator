@@ -40,6 +40,11 @@ public record AuditProperties(@Valid @NotNull Model model, @Valid @NotNull Vecto
     public record Run(@Min(10) @Max(10_000) int pageSize, @Min(0) int defaultMaxModelCalls) {
     }
 
-    public record Demo(boolean seedOnStartup) {
+    /**
+     * @param publicMode          true when the demo is reachable from the internet without a login: the synthetic-data
+     *                            generator is disabled and every run's AI budget is capped (cost and abuse protection)
+     * @param publicMaxModelCalls the AI-call cap per run in public mode
+     */
+    public record Demo(boolean seedOnStartup, boolean publicMode, @Min(0) @Max(1000) int publicMaxModelCalls) {
     }
 }

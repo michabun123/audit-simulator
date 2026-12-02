@@ -18,6 +18,7 @@ export default function App() {
   const [filter, setFilter] = useState('');
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [publicMode, setPublicMode] = useState<{ maxModelCalls: number } | null>(null);
 
   const loadChecks = useCallback(async (selectId?: number) => {
     const list = await api.checks();
@@ -35,6 +36,8 @@ export default function App() {
     (async () => {
       try {
         await loadChecks();
+        const cfg = await api.demoConfig();
+        setPublicMode(cfg.publicMode ? { maxModelCalls: cfg.maxModelCalls } : null);
         const [last] = await api.runs(1);
         if (last) {
           setRun(last);
@@ -65,14 +68,14 @@ export default function App() {
         <div className="motto">
           <span className="pill data">Data First</span>
           <span className="pill rules">Rules First</span>
-          <span className="pill ai">AI only when it's absolutely necessary</span>
+          <span className="pill ai">AI Only When Necessary</span>
           <span className="pill">fictional data</span>
         </div>
       </header>
       <main className="layout">
         <aside>
           <ChecksPanel checks={checks} selected={selected} onSelect={setSelected} onSaved={c => loadChecks(c.id)} />
-          <RunPanel selected={selected} onRun={onRun} />
+          <RunPanel selected={selected} onRun={onRun} publicMode={publicMode} />
         </aside>
         <section>
           {error && <section className="panel"><p className="err">{error}</p></section>}

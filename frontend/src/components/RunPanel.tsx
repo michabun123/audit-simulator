@@ -6,9 +6,11 @@ import type { CheckView, RunView } from '../types';
 interface Props {
   selected: CheckView | null;
   onRun: (run: RunView) => void;
+  /** Internet-facing demo: generator hidden, AI budget capped by the server. */
+  publicMode: { maxModelCalls: number } | null;
 }
 
-export function RunPanel({ selected, onRun }: Props) {
+export function RunPanel({ selected, onRun, publicMode }: Props) {
   const [maxModel, setMaxModel] = useState(20);
   const [verify, setVerify] = useState(0);
   const [running, setRunning] = useState(false);
@@ -59,14 +61,20 @@ export function RunPanel({ selected, onRun }: Props) {
         <button className="primary" onClick={run} disabled={running || !selected}>
           {running ? 'Running…' : 'Run over all files'}
         </button>
+        {publicMode && (
+          <p className="muted" style={{ fontSize: 12 }}>
+            Public demo: at most {publicMode.maxModelCalls} AI calls per run. A run with AI takes about a minute on this CPU server.
+          </p>
+        )}
       </section>
-      <section className="panel">
+      {!publicMode && <section className="panel">
         <h2>Scale demo</h2>
         <label htmlFor="synth">Add synthetic files (fictional)</label>
         <input id="synth" type="number" min={1} value={synthCount} onChange={e => setSynthCount(Number(e.target.value))} />
         <button className="secondary" onClick={synth} disabled={synthBusy}>{synthBusy ? 'Generating…' : 'Generate'}</button>
         {message && <p className="muted">{message}</p>}
-      </section>
+      </section>}
+      {publicMode && message && <p className="err">{message}</p>}
     </>
   );
 }

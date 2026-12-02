@@ -26,7 +26,7 @@ class SpringAiRetrievalTest {
     static AuditProperties props(int maxContextChars) {
         return new AuditProperties(new AuditProperties.Model(true, "m", 3, maxContextChars, 200),
                 new AuditProperties.Vector(true, 768, "search_query: ", "search_document: ", 320, 50, 0.85, Duration.ofSeconds(1)),
-                new AuditProperties.Run(500, 10), new AuditProperties.Demo(false), List.of());
+                new AuditProperties.Run(500, 10), new AuditProperties.Demo(false, false, 20), List.of());
     }
 
     /** Records every prompt; answers with a canned JSON. */

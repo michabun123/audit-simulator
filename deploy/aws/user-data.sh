@@ -29,9 +29,12 @@ log "5/6 pulling local models (no model downloads at app runtime)"
 docker exec audit-sim-ollama ollama pull qwen2.5:3b
 docker exec audit-sim-ollama ollama pull nomic-embed-text
 
-log "6/6 building and starting backend + frontend"
-# Backend talks to the in-compose Ollama instead of a host Ollama.
-OLLAMA_BASE_URL=http://audit-sim-ollama:11434 docker compose up -d --build backend frontend
+log "6/6 building and starting backend + frontend (public demo mode, UI on port 80)"
+# Backend talks to the in-compose Ollama; public mode disables the data generator and caps the AI budget per run.
+export OLLAMA_BASE_URL=http://audit-sim-ollama:11434 PUBLIC_DEMO=true FRONTEND_PORT=80
+docker compose up -d --build backend frontend
+# Persist the settings so a manual "docker compose up" later keeps the same mode.
+printf 'OLLAMA_BASE_URL=%s\nPUBLIC_DEMO=true\nFRONTEND_PORT=80\n' "$OLLAMA_BASE_URL" > /opt/audit-simulator/.env
 
 until curl -sf http://localhost:8098/actuator/health/readiness >/dev/null; do sleep 10; done
-log "READY — UI on port 8099"
+log "READY — UI on port 80"

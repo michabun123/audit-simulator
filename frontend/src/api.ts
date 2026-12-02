@@ -37,5 +37,6 @@ export const api = {
   document: (id: number) => request<SourceDocument>(`/api/documents/${id}`),
   addAuditorFact: (fileId: string, body: AuditorFactRequest) =>
     request<unknown>(`/api/files/${encodeURIComponent(fileId)}/auditor-facts`, { method: 'POST', body: JSON.stringify(body) }),
+  demoConfig: () => request<{ publicMode: boolean; maxModelCalls: number }>('/api/demo/config'),
   synthetic: (count: number) => request<SyntheticSummary>(`/api/demo/synthetic?count=${count}`, { method: 'POST' }),
 };

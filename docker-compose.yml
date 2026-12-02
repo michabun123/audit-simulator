@@ -67,6 +67,7 @@ services:
       DB_PASSWORD: auditsim
       MONGODB_URI: mongodb://audit-sim-mongo:27017/auditsim?directConnection=true
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      PUBLIC_DEMO: ${PUBLIC_DEMO:-false}          # true on an internet-facing demo: generator off, AI budget capped
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -82,7 +83,7 @@ services:
     environment:
       BACKEND_URL: http://audit-sim-backend:8098
     ports:
-      - "8099:80"
+      - "${FRONTEND_PORT:-8099}:80"             # 80 on the public demo server
     restart: unless-stopped
 
 volumes:

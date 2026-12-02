@@ -1,5 +1,6 @@
 package com.mnjlabs.auditsim.web;
 
+import com.mnjlabs.auditsim.config.AuditProperties;
 import com.mnjlabs.auditsim.domain.Outcome;
 import com.mnjlabs.auditsim.engine.FileResult;
 import com.mnjlabs.auditsim.exception.NotFoundException;
@@ -29,18 +30,27 @@ public class RunController {
     private final RunService runService;
     private final RunRepository runs;
     private final CheckService checks;
+    private final AuditProperties.Demo demo;
 
-    public RunController(RunService runService, RunRepository runs, CheckService checks) {
+    public RunController(RunService runService, RunRepository runs, CheckService checks, AuditProperties props) {
         this.runService = runService;
         this.runs = runs;
         this.checks = checks;
+        this.demo = props.demo();
     }
 
     /** Synchronous run (fine for the prototype; production: async job + progress, see README). */
     @PostMapping("/api/checks/{checkId}/runs")
     public RunView run(@PathVariable long checkId, @Valid @RequestBody(required = false) RunRequest req) {
         RunRequest r = req != null ? req : new RunRequest(null, 0);
-        var row = runService.run(checkId, r.maxModelCalls(), r.verifySample() != null ? r.verifySample() : 0);
+        Integer budget = r.maxModelCalls();
+        int sample = r.verifySample() != null ? r.verifySample() : 0;
+        if (demo.publicMode()) {
+            // Internet-facing demo: a visitor can never spend more than the capped AI budget per run.
+            budget = Math.min(budget != null ? budget : demo.publicMaxModelCalls(), demo.publicMaxModelCalls());
+            sample = Math.min(sample, 10);
+        }
+        var row = runService.run(checkId, budget, sample);
         return RunView.of(row, checks.get(row.checkId()));
     }
 

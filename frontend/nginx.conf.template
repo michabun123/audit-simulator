@@ -1,14 +1,30 @@
+# Rate limits protect the public demo from overload and AI-cost abuse (per client IP).
+limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=runs:10m rate=6r/m;
+limit_req_status 429;
+
 server {
     listen 80;
     server_name _;
     root /usr/share/nginx/html;
+    client_max_body_size 64k;
 
-    # Same-origin API: the browser never talks to the backend directly (no CORS in production).
-    location /api/ {
+    # Running a check is the expensive call (may use the local AI): at most ~6 per minute per visitor.
+    location ~ ^/api/checks/[0-9]+/runs$ {
+        limit_req zone=runs burst=2 nodelay;
         proxy_pass ${BACKEND_URL};
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_read_timeout 900s;          # a full run over many files is synchronous in the prototype
+        proxy_read_timeout 900s;
+    }
+
+    # Same-origin API: the browser never talks to the backend directly (no CORS in production).
+    location /api/ {
+        limit_req zone=api burst=40 nodelay;
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 900s;
     }
 
     # Hashed assets: cache forever; index.html: never (new deploys are picked up immediately).
