@@ -2,6 +2,12 @@
 
 > **Data First, Rules First, AI only when it's absolutely necessary.**
 
+| | |
+|---|---|
+| 📄 Submission (answer + Java appendix) | https://audit-simulator-submission-876762733422.s3.amazonaws.com/index.html |
+| ▶️ Live demo (fictional data, no login) | http://audit-simulator.18-209-198-252.sslip.io |
+| 💻 Source code | https://github.com/michabun123/audit-simulator |
+
 A working prototype for the home assignment *"recurring checks over millions of files"*. All files, names, companies
 and amounts are **fictional**.
 

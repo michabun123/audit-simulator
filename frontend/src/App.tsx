@@ -73,6 +73,10 @@ export default function App() {
           <a className="pill code-link" href="https://github.com/michabun123/audit-simulator" target="_blank" rel="noopener noreferrer">
             View the code on GitHub ↗
           </a>
+          {/* The submission page: the 2-page answer, the Java appendix, and links back to the demo and the code. */}
+          <a className="pill code-link" href="https://audit-simulator-submission-876762733422.s3.amazonaws.com/index.html" target="_blank" rel="noopener noreferrer">
+            Submission documents ↗
+          </a>
         </div>
       </header>
       <main className="layout">
