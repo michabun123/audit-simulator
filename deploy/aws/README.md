@@ -8,7 +8,7 @@
 | Instance | `t3.xlarge` (4 vCPU, 16 GB), Amazon Linux 2023, 40 GB gp3 |
 | Runs | PostgreSQL · MongoDB Atlas Local (`$vectorSearch`) · Ollama (`qwen2.5:3b`, `nomic-embed-text`) · backend · frontend |
 | Exposed | **only port 80 (UI)**, public, in **demo mode**: data generator disabled, AI budget capped at 20 calls per run, nginx rate limits (10 req/s, 6 runs/min per visitor). Backend, databases and the model stay internal. |
-| Address | fixed Elastic IP + free name: **http://audit-simulator.18-209-198-252.sslip.io** |
+| Address | **https://audit.mnjlabs.com** (Caddy + Let's Encrypt; `/code` → GitHub). The earlier name http://audit-simulator.18-209-198-252.sslip.io still works over HTTP (`ALT_HOST`) |
 | Cost | ≈ **$0.17/hour** while running (~$4/day) + ~$3/month disk + ~$3.6/month fixed IP; **stop it between demos** |
 | Bootstrap | [`user-data.sh`](user-data.sh): installs Docker, clones this repo, starts the data stores and Ollama, pulls the models, builds and starts backend + frontend (~10–20 min) |
 
