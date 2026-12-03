@@ -13,3 +13,10 @@
 		Referrer-Policy "strict-origin-when-cross-origin"
 	}
 }
+
+# The earlier address keeps working over plain HTTP, so links already sent to reviewers never break.
+http://{$ALT_HOST:localhost} {
+	encode gzip
+	redir /code {$CODE_URL:https://github.com/michabun123/audit-simulator} 302
+	reverse_proxy audit-sim-frontend:80
+}

@@ -95,6 +95,7 @@ services:
       - frontend
     environment:
       DOMAIN: ${DOMAIN:-localhost}
+      ALT_HOST: ${ALT_HOST:-localhost}        # optional second name served over plain HTTP
     ports:
       - "80:80"
       - "443:443"

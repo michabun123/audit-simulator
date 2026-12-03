@@ -7,6 +7,8 @@ log() { echo "AUDITSIM $*" | tee /dev/console; }
 
 # Public domain for HTTPS (empty = plain HTTP on port 80). Its A record must point to this instance's IP.
 DOMAIN=""
+# Optional older name kept working over plain HTTP (e.g. the sslip.io name already shared with reviewers).
+ALT_HOST=""
 
 log "1/6 installing docker + git"
 dnf install -y docker git
@@ -37,14 +39,14 @@ log "6/6 building and starting backend + frontend (public demo mode)"
 export OLLAMA_BASE_URL=http://audit-sim-ollama:11434 PUBLIC_DEMO=true
 if [ -n "$DOMAIN" ]; then
   # HTTPS: Caddy owns 80/443 and gets a Let's Encrypt certificate; the nginx UI port stays internal (not in the SG).
-  export DOMAIN FRONTEND_PORT=8099
+  export DOMAIN ALT_HOST FRONTEND_PORT=8099
   docker compose --profile https up -d --build backend frontend caddy
 else
   export FRONTEND_PORT=80
   docker compose up -d --build backend frontend
 fi
 # Persist the settings so a manual "docker compose up" later keeps the same mode.
-printf 'OLLAMA_BASE_URL=%s\nPUBLIC_DEMO=true\nFRONTEND_PORT=%s\nDOMAIN=%s\n' "$OLLAMA_BASE_URL" "$FRONTEND_PORT" "$DOMAIN" \
+printf 'OLLAMA_BASE_URL=%s\nPUBLIC_DEMO=true\nFRONTEND_PORT=%s\nDOMAIN=%s\nALT_HOST=%s\n' "$OLLAMA_BASE_URL" "$FRONTEND_PORT" "$DOMAIN" "$ALT_HOST" \
   > /opt/audit-simulator/.env
 
 until curl -sf http://localhost:8098/actuator/health/readiness >/dev/null; do sleep 10; done
